@@ -1,0 +1,8 @@
+.zig-cache/
+zig-out/
+# BYO Spine — never commit the runtime sources or licensed assets:
+spine-runtimes/
+*.skel
+*.atlas
+assets/*.png
+zig-pkg/

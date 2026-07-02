@@ -1,0 +1,22 @@
+.{
+    .name = .labelle_spine,
+    .version = "0.1.0",
+    .fingerprint = 0x5a14e27b115161c2,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{
+        // BlendMode + Saveable. Published: labelle-core v1.24.0 —
+        //   https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v1.24.0.tar.gz
+        // Local dev pins the sibling checkout.
+        .labelle_core = .{
+            .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v1.24.0.tar.gz",
+            .hash = "labelle_core-1.24.0-OauRcCZoBgDhSM5K7FL8H2Lm-lWiWz5ePDrdu15PaZ4S",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "plugin.labelle",
+        "README.md",
+        "src",
+    },
+}

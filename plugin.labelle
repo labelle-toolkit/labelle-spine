@@ -1,0 +1,17 @@
+// labelle-spine plugin manifest.
+//
+// Declares the labelle-engine plugin named `spine` (matching the consuming
+// game's `.plugins` entry and its `@import("spine")` / `labelle_spine` module
+// alias). The plugin contributes:
+//   - a Components aggregator (`SpineSkeleton`), discovered by the assembler's
+//     comptime `@hasDecl(mod, "Components")` scan of the root module, and
+//   - a render-phase system (`Systems.renderMeshes`), invoked by the engine
+//     each frame through the render-mesh seam (labelle-engine#660).
+//
+// No convention dirs: the render driver is a `Systems` decl, not a scripts dir.
+// The manifest's presence opts into the `manifest_version` handshake.
+.{
+    .name = "spine",
+    .manifest_version = 1,
+    .convention_dirs = .{},
+}
