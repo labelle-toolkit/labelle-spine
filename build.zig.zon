@@ -2,7 +2,7 @@
     .name = .labelle_spine,
     .version = "0.1.0",
     .fingerprint = 0x5a14e27b115161c2,
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         // BlendMode + Saveable. Published: labelle-core v1.24.0 —
         //   https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v1.24.0.tar.gz
