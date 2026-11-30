@@ -106,7 +106,7 @@ fn ensureLoaded(game: anytype, sk: *SpineSkeleton) !void {
     // 1. Atlas text (must be a null-terminated C string).
     const atlas_text = try readFile(sk.atlas_path, 8 << 20);
     defer alloc.free(atlas_text);
-    const atlas_z = try alloc.dupeZ(u8, atlas_text);
+    const atlas_z = try alloc.dupeSentinel(u8, atlas_text, 0);
     defer alloc.free(atlas_z);
 
     // 2. Upload the atlas page through the game, stage its id for the (about-to-
@@ -129,12 +129,12 @@ fn ensureLoaded(game: anytype, sk: *SpineSkeleton) !void {
     const atlas = spine_c.spine_atlas_result_get_atlas(ar);
 
     // 3. Skeleton data (binary `.skel` or `.json`).
-    const path_z = try alloc.dupeZ(u8, sk.skeleton_path);
+    const path_z = try alloc.dupeSentinel(u8, sk.skeleton_path, 0);
     defer alloc.free(path_z);
     const skel = try readFile(sk.skeleton_path, 32 << 20);
     defer alloc.free(skel);
     const sr = if (std.mem.endsWith(u8, sk.skeleton_path, ".json")) blk: {
-        const skel_z = try alloc.dupeZ(u8, skel);
+        const skel_z = try alloc.dupeSentinel(u8, skel, 0);
         defer alloc.free(skel_z);
         break :blk spine_c.spine_skeleton_data_load_json(atlas, skel_z.ptr, path_z.ptr);
     } else spine_c.spine_skeleton_data_load_binary(atlas, skel.ptr, @intCast(skel.len), path_z.ptr);
@@ -153,7 +153,7 @@ fn ensureLoaded(game: anytype, sk: *SpineSkeleton) !void {
     spine_c.spine_skeleton_set_position(skeleton, 0, 0);
 
     if (sk.animation.len != 0) {
-        const anim_z = try alloc.dupeZ(u8, sk.animation);
+        const anim_z = try alloc.dupeSentinel(u8, sk.animation, 0);
         defer alloc.free(anim_z);
         const state = spine_c.spine_skeleton_drawable_get_animation_state(drawable);
         const te = spine_c.spine_animation_state_set_animation_1(state, 0, anim_z.ptr, sk.loop);

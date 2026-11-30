@@ -1,7 +1,8 @@
 //! Hand-rolled `extern` declarations for the spine-c "extensions" C API that
-//! `labelle-spine` actually calls. We do NOT `@cImport` the spine headers: Zig
-//! 0.16's translate-c rejects them (same reason the bgfx#290 spike hand-rolls
-//! these), and the surface we need is tiny and stable.
+//! `labelle-spine` actually calls. We do NOT translate the spine headers: Zig
+//! 0.16's translate-c rejected them (same reason the bgfx#290 spike hand-rolls
+//! these), `@cImport` is gone as of Zig 0.17, and the surface we need is tiny
+//! and stable — not worth a translate-c package dependency.
 //!
 //! These map 1:1 onto `spine-runtimes/spine-c/src/extensions.h`. The symbols are
 //! provided by the consumer's build via `labelle_spine.addSpineSources(...)`
