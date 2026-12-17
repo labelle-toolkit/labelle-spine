@@ -10,7 +10,7 @@ per-frame update/render loop, and forwards every Spine `RenderCommand` to the
 engine's textured-mesh primitive.
 
 Integration is fully duck-typed (`game: anytype`), so this package depends on
-**`labelle-core`** (for `BlendMode` + `Saveable`) and **not** on labelle-engine.
+**`labelle-core`** (for `BlendMode`, `Saveable` and `TextureId`) and **not** on labelle-engine.
 
 ## Bring Your Own (license + assets + runtime)
 
@@ -85,9 +85,13 @@ frame after it advances the animation by the frame delta and submits the meshes.
 | Member | Purpose |
 |--------|---------|
 | `ecs_backend.view(includes, excludes)` + `ecs_backend.getComponent(e, T)` | iterate `SpineSkeleton` entities |
-| `drawMesh(tex_id: u32, positions: []const f32, uvs: []const f32, colors: []const u32, indices: []const u16, blend: core.BlendMode)` | the render-mesh seam (labelle-engine#660) |
-| `loadTexture(file_type: [:0]const u8, data: []const u8) u32` | upload the atlas PNG from memory, return its texture id |
+| `drawMesh(tex_id: core.TextureId, positions: []const f32, uvs: []const f32, colors: []const u32, indices: []const u16, blend: core.BlendMode)` | the render-mesh seam (labelle-engine#660) |
+| `loadTextureFromMemory(file_type: [:0]const u8, data: []const u8) !core.TextureId` | upload the atlas PNG from memory, return its texture id |
 | `frameDuration() f32` **or** a `dt: f32` field *(optional)* | per-frame delta; falls back to `1/60` s |
+
+The texture id is labelle-core's typed `TextureId`, the engine's public
+texture handle since labelle-engine 8.0 (labelle-gfx#328), so this plugin needs
+labelle-core >= 4.0.0 and labelle-engine >= 8.0.0.
 
 Colors are forwarded **verbatim** from Spine (RGBA8, one `u32` per vertex); a
 backend that needs a different byte order converts internally. Only **single-page**

@@ -14,7 +14,7 @@ const SpineSkeleton = spine.SpineSkeleton;
 
 /// One recorded `drawMesh` submission (just the shapes we assert on).
 const DrawCall = struct {
-    tex_id: u32,
+    tex_id: core.TextureId,
     num_vertices: usize, // positions.len / 2
     num_indices: usize,
     num_tris: usize, // indices.len / 3
@@ -39,20 +39,21 @@ const FakeGame = struct {
     }
 
     /// The texture-upload seam the plugin requires (labelle-engine#660):
-    /// `game.loadTextureFromMemory(file_type, data) !u32`. Returns a fresh id.
-    pub fn loadTextureFromMemory(self: *FakeGame, file_type: [:0]const u8, data: []const u8) !u32 {
+    /// `game.loadTextureFromMemory(file_type, data) !core.TextureId`. Returns a
+    /// fresh id.
+    pub fn loadTextureFromMemory(self: *FakeGame, file_type: [:0]const u8, data: []const u8) !core.TextureId {
         std.debug.assert(std.mem.eql(u8, file_type, ".png"));
         std.debug.assert(data.len > 0); // real PNG bytes were read + passed through
         self.texture_uploads += 1;
         const id = self.next_tex;
         self.next_tex += 1;
-        return id;
+        return @fromBackingInt(id);
     }
 
     /// The render-mesh seam (labelle-engine#660). Records the call shape.
     pub fn drawMesh(
         self: *FakeGame,
-        tex_id: u32,
+        tex_id: core.TextureId,
         positions: []const f32,
         uvs: []const f32,
         colors: []const u32,
@@ -96,7 +97,7 @@ test "renderMeshes loads spineboy and emits plausible drawMesh calls" {
     try std.testing.expect(sk.loaded);
     try std.testing.expect(sk.drawable != 0);
     try std.testing.expectEqual(@as(u32, 1), game.texture_uploads); // uploaded exactly once
-    try std.testing.expect(sk.atlas_texture_id >= 100);
+    try std.testing.expect(@backingInt(sk.atlas_texture_id) >= 100);
 
     // Advance a few frames — the skeleton must keep submitting geometry, and the
     // texture must NOT be re-uploaded (loaded latch holds).
