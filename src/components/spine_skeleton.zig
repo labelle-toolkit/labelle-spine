@@ -40,8 +40,11 @@ pub const SpineSkeleton = struct {
     /// yet). Kept as an integer so the component stays a plain value type with
     /// no pointer that a serializer would try to follow.
     drawable: usize = 0,
-    /// Texture id returned by `game.loadTexture` for the atlas page.
-    atlas_texture_id: u32 = 0,
+    /// Texture id returned by `game.loadTextureFromMemory` for the atlas page
+    /// (`.invalid` until loaded). labelle-core's typed `TextureId`, the
+    /// engine's public texture handle since labelle-engine 8.0
+    /// (labelle-gfx#328).
+    atlas_texture_id: core.TextureId = .invalid,
     /// Set once the drawable + texture have been created. Also latched to `true`
     /// after a load failure so a broken asset isn't retried every frame.
     loaded: bool = false,

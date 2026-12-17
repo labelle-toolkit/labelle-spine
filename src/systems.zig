@@ -5,10 +5,11 @@
 //! Duck-typed against the game (`game: anytype`) so this package never imports
 //! labelle-engine. The game must expose:
 //!   - `ecs_backend.view(includes, excludes)` + `ecs_backend.getComponent(e, T)`
-//!   - `drawMesh(tex_id: u32, positions: []const f32, uvs: []const f32,
+//!   - `drawMesh(tex_id: core.TextureId, positions: []const f32, uvs: []const f32,
 //!               colors: []const u32, indices: []const u16, blend: BlendMode)`
-//!   - `loadTextureFromMemory(file_type: [:0]const u8, data: []const u8) !u32`
-//!     (uploads a texture from memory, returns its id — labelle-engine#660)
+//!   - `loadTextureFromMemory(file_type: [:0]const u8, data: []const u8) !core.TextureId`
+//!     (uploads a texture from memory, returns its id — labelle-engine#660;
+//!     typed since labelle-engine 8.0, labelle-gfx#328)
 //!   - optionally `frameDuration()` or a `dt` field for the per-frame delta;
 //!     falls back to 1/60 s.
 
@@ -50,16 +51,18 @@ fn readFile(path: []const u8, limit: usize) ![]u8 {
 /// Texture id staged for the *next* atlas-page load. spine invokes the texture
 /// callback synchronously inside `spine_atlas_load_callback`, so we upload the
 /// page PNG through the game first, stash the id here, and the C callback just
-/// hands spine back `id + 1` (offset so texture id 0 isn't a null
-/// `rendererObject`, which spine treats as "unloaded").
-threadlocal var pending_texture_id: u32 = 0;
+/// hands spine back the id's backing value `+ 1` (offset so `.invalid`, which
+/// is 0, isn't a null `rendererObject`, which spine treats as "unloaded").
+/// spine never reads the pointer back — the game draws with
+/// `SpineSkeleton.atlas_texture_id` — so this packing only has to be non-null.
+threadlocal var pending_texture_id: core.TextureId = .invalid;
 
 /// `spine_bone_set_y_down` is a process-global; set it once.
 var y_down_configured = false;
 
 fn loadTextureCb(name: [*:0]const u8) callconv(.c) ?*anyopaque {
     _ = name; // single-page atlas → always the staged page
-    return @ptrFromInt(@as(usize, pending_texture_id) + 1);
+    return @ptrFromInt(@as(usize, @backingInt(pending_texture_id)) + 1);
 }
 
 fn unloadTextureCb(texture: ?*anyopaque) callconv(.c) void {
@@ -114,10 +117,10 @@ fn ensureLoaded(game: anytype, sk: *SpineSkeleton) !void {
     const png = try readFile(sk.texture_path, 128 << 20);
     defer alloc.free(png);
     // Upload through the engine's render-mesh texture seam
-    // (`game.loadTextureFromMemory(file_type, data) !u32`, labelle-engine#660):
-    // forwards to the gfx `GfxRenderer` → `RetainedEngine` → backend
-    // decode+upload path and returns a plain `u32` that round-trips back
-    // through `game.drawMesh`.
+    // (`game.loadTextureFromMemory(file_type, data) !core.TextureId`,
+    // labelle-engine#660): forwards to the gfx `GfxRenderer` → `RetainedEngine`
+    // → backend decode+upload path and returns a `TextureId` that round-trips
+    // back through `game.drawMesh`.
     sk.atlas_texture_id = try game.loadTextureFromMemory(".png", png);
     pending_texture_id = sk.atlas_texture_id;
 
